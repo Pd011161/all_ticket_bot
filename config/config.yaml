@@ -1,0 +1,85 @@
+# ===== AllTicket booking bot config =====
+# ทุก behavior ควบคุมผ่านไฟล์นี้ — credential/secret ใส่ใน .env (ดู .env.example)
+
+browser:
+  user_data_dir: ".browser_profile"   # โปรไฟล์ถาวร (เก็บ login ข้ามรอบ)
+  headless: false                      # true = ไม่โชว์หน้าต่าง
+  slow_mo_ms: 0                        # หน่วงระหว่างแอ็กชัน (ms) ดูช้า ๆ ตอน debug
+  timeout_ms: 30000                    # timeout ของ action/navigation (ms)
+  locale: "th-TH"
+  timezone_id: "Asia/Bangkok"
+  viewport_width: 0                    # 0 = ใช้ขนาดหน้าต่างจริง
+  viewport_height: 0
+  extra_args: []                       # launch args เพิ่มเติม เช่น ["--start-maximized"]
+  block_resources: true                # บล็อก font/media ให้โหลดเร็วขึ้น (ไม่บล็อกรูป/JS)
+  stealth: true                        # ซ่อน navigator.webdriver
+
+# step1: ลิงก์หน้าคอนเสิร์ต
+concert_link: "https://www.allticket.com/event/DICETHAILANDFANCONTOUR"
+
+# step4 (แบบหลายรอบ): เลือกรูปปุ่ม BUY ตามสถานที่ + วันแสดง
+# - concert_location: ชื่อสถานที่ในตาราง perform (เช่น "HAT YAI"); ว่าง = ไม่กรองสถานที่
+# - concert_date: วันแสดงเรียงตาม priority (ISO YYYY-MM-DD) มีได้มากกว่า 1 — วนตาม strategy
+#   (แบบรอบเดียวที่เป็นปุ่ม BUY NOW ไม่ต้องใส่ concert_date ก็ได้)
+concert_location: "HAT YAI"
+concert_date:
+  - "2026-08-22"
+  # - "2026-09-05"
+concert_sessions_strategy: all_session   # one_session (วันแรกอย่างเดียว) | all_session (วนทุกวัน)
+
+# step4: วิธีกดปุ่มซื้อ
+#   auto  = เจอปุ่ม BUY NOW / perform กดเลย
+#   time  = รอจนถึง time_to_que แล้วเริ่ม refresh + กด
+#   human = คนกดปุ่มซื้อเอง แล้ว bot ทำต่อ
+in_que_by: time
+time_to_que: 00:39:40            # "HH:MM" หรือ "HH:MM:SS" เฉพาะ in_que_by: time
+# (เฉพาะ time) พอถึงเวลา reload หน้าทันที แล้ว reload ซ้ำทุกกี่วินาทีจนเจอปุ่มซื้อ — ถี่=ไว แต่เสี่ยง rate-limit
+buy_refresh_interval_seconds: 10
+
+# step7: ระดับผู้ซื้อ — membership จะมีขั้นกรอก membership key (ค่าใน .env: ALLTICKET_MEMBERSHIP_KEY)
+buyer_level: normal          # normal | membership
+
+# step9: จำนวนตั๋ว (1–4) — ส่งผลต่อรูปแบบ priority_seat
+target_ticket_quantity: 2
+
+# step8: โซนเรียงตาม priority (data-zone บนผัง เช่น C3, A1) — ลองโซนแรกที่ว่าง ไม่ได้ไปโซนถัดไป
+priority_zone:
+  - A1
+  - A2
+  - A3
+zone_matching_mode: exact    # exact | pattern (เช่น "A*" -> A1,A2,...)
+
+# step9: ที่นั่งเรียงตาม priority
+#   qty=1 -> list ของชื่อที่นั่ง: ["BF1", "BF2", ...]
+#   qty>1 -> list ของกลุ่ม (กลุ่มละ qty ตัว ติดกัน): [["BF1","BF2"], ["BF3","BF4"], ...]
+priority_seat:
+  - ["A1", "A2"]
+  - ["C1", "C2"]
+  - ["H1", "H2"]
+
+# fallback หลัง priority_seat หมด — วน seat_strategy step (บนลงล่าง)
+#   all_together (ติดกันครบ qty) | max_together (ติดกันมากสุด) | split_allowed (แยกได้)
+seat_strategy:
+  - strategy: all_together
+
+# fallback สุดท้าย — เกิน timeout_min นาที (นับจากเข้าหน้าจอง) ใช้เฉพาะ strategy นี้วนจนได้บัตร
+seat_strategy_fallback:
+  strategy: split_allowed
+  timeout_min: 2
+
+fallback:
+  allow_partial_quantity: true   # true = ได้บัตรไม่ครบจำนวนก็เอา | false = ต้องครบเท่านั้น
+
+schedule:
+  timezone: Asia/Bangkok
+
+retry:
+  enabled: true
+  retry_interval_seconds: 1
+
+logging:
+  screenshot: false
+  save_html: false
+
+artifact:
+  trace: false

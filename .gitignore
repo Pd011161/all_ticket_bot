@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Environment & secrets
+.env
+config/local.yaml
+
+# Persistent browser profile (เก็บ session login)
+.browser_profile/
+
+# Artifacts (screenshots, traces, videos)
+artifacts/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Caches
+.ruff_cache/
+.pytest_cache/
